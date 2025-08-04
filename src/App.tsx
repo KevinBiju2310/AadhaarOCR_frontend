@@ -5,12 +5,13 @@ import {
   CheckCircle,
   AlertCircle,
   Camera,
+  Info,
 } from "lucide-react";
 import FileUpload from "./Components/FileUpload";
 import ImagePreview from "./Components/ImagePreview";
 import LoadingSpinner from "./Components/LoadingSpinner";
 import ResultDisplay from "./Components/ResultDisplay";
-import type { OCRResult, UploadedImages } from "./types/index";
+import type { OCRResult, UploadedImages, ErrorDetails } from "./types/index";
 import processImages from "./utils/api";
 
 const App = () => {
@@ -20,14 +21,14 @@ const App = () => {
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<OCRResult | null>(null);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState<ErrorDetails | null>(null);
 
   const handleImageUpload = (type: "front" | "back", file: File) => {
     setUploadedImages((prev) => ({
       ...prev,
       [type === "front" ? "frontImage" : "backImage"]: file,
     }));
-    setError("");
+    setError(null);
     setResult(null);
   };
 
@@ -36,30 +37,48 @@ const App = () => {
       ...prev,
       [type === "front" ? "frontImage" : "backImage"]: null,
     }));
-    setError("");
+    setError(null);
     setResult(null);
   };
 
   const handleProcessImages = async () => {
     if (!uploadedImages.frontImage && !uploadedImages.backImage) {
-      setError("Please upload at least one image");
+      setError({
+        message: "Please upload at least one image",
+        details:
+          "You need to upload either the front side, back side, or both sides of the Aadhaar card.",
+      });
       return;
     }
 
     setIsProcessing(true);
-    setError("");
+    setError(null);
     setResult(null);
 
     try {
       const response = await processImages(uploadedImages);
       setResult(response.data);
-    } catch (err: unknown) {
-      setError(err.message || "Failed to process images");
+    } catch (err: any) {
+      console.error("Processing Error:", err);
+      let errorDetails: ErrorDetails = {
+        message: "Failed to process images",
+      };
+      if (err.response?.data) {
+        const errorData = err.response.data;
+        errorDetails = {
+          message:
+            errorData.message || errorData.error || "Failed to process images",
+          details: errorData.details,
+        };
+      } else if (err.message) {
+        errorDetails.message = err.message;
+      }
+      setError(errorDetails);
     } finally {
       setIsProcessing(false);
     }
   };
-
+  console.log(error);
   const hasImages = uploadedImages.frontImage || uploadedImages.backImage;
 
   return (
@@ -140,15 +159,38 @@ const App = () => {
 
               {/* Error Message */}
               {error && (
-                <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start space-x-3">
-                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h4 className="text-sm font-medium text-red-800">Error</h4>
-                    <p className="text-sm text-red-700 mt-1">{error}</p>
+                <div className="mt-4 space-y-3">
+                  {/* Main Error Message */}
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <div className="flex items-start space-x-3">
+                      <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1">
+                        <h4 className="text-sm font-medium text-red-800 mb-1">
+                          Processing Failed
+                        </h4>
+                        <p className="text-sm text-red-700">{error.message}</p>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* Additional Details - Separate block */}
+                  {error.details && (
+                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                      <div className="flex items-start space-x-3">
+                        <Info className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                        <div className="flex-1">
+                          <h4 className="text-sm font-medium text-amber-800 mb-1">
+                            Suggestion
+                          </h4>
+                          <p className="text-sm text-amber-700">
+                            {error.details}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-
               {result && (
                 <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-start space-x-3">
                   <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />

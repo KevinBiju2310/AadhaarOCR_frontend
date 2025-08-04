@@ -26,12 +26,33 @@ export interface APIResponse<T> {
   error?: string;
 }
 
+export interface ErrorDetails {
+  message: string;
+  details?: string;
+}
+
 export interface FileUploadProps {
   label: string;
   type: "front" | "back";
   onFileUpload: (type: "front" | "back", file: File) => void;
   file: File | null;
   onRemove: (type: "front" | "back") => void;
+}
+
+export interface InfoFieldProps {
+  icon: React.ReactNode;
+  label: string;
+  value?: string;
+  fieldKey: string;
+  copiedField: string;
+  onCopy: (text: string, fieldName: string) => void;
+}
+
+export interface AadhaarInfoProps {
+  info: AadhaarData;
+  activeTab: string;
+  copiedField: string;
+  onCopy: (text: string, fieldName: string) => void;
 }
 
 export interface ImagePreviewProps {

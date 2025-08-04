@@ -1,15 +1,5 @@
 import React, { useState } from "react";
-import {
-  User,
-  CreditCard,
-  Calendar,
-  MapPin,
-  Users,
-  Copy,
-  CheckCircle,
-  BarChart3,
-  Clock,
-} from "lucide-react";
+import AadhaarInfo from "./AadhaarInfo";
 import type { ResultDisplayProps, AadhaarData } from "../types";
 
 const ResultDisplay: React.FC<ResultDisplayProps> = ({ result }) => {
@@ -26,107 +16,6 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result }) => {
     } catch (err) {
       console.error("Failed to copy text: ", err);
     }
-  };
-
-  const InfoField: React.FC<{
-    icon: React.ReactNode;
-    label: string;
-    value?: string;
-    fieldKey: string;
-  }> = ({ icon, label, value, fieldKey }) => {
-    if (!value) return null;
-
-    return (
-      <div className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-        <div className="flex-shrink-0 mt-0.5">{icon}</div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-700">{label}</p>
-          <p className="text-sm text-gray-900 break-words">{value}</p>
-        </div>
-        <button
-          onClick={() => copyToClipboard(value, fieldKey)}
-          className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600 transition-colors"
-          title="Copy to clipboard"
-        >
-          {copiedField === fieldKey ? (
-            <CheckCircle className="h-4 w-4 text-green-500" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-        </button>
-      </div>
-    );
-  };
-
-  const renderAadhaarInfo = (info: AadhaarData) => {
-    const fields = [
-      {
-        icon: <User className="h-4 w-4 text-blue-600" />,
-        label: "Name",
-        value: info.name,
-        key: "name",
-      },
-      {
-        icon: <CreditCard className="h-4 w-4 text-green-600" />,
-        label: "Aadhaar Number",
-        value: info.aadhaarNumber,
-        key: "aadhaar",
-      },
-      {
-        icon: <Calendar className="h-4 w-4 text-purple-600" />,
-        label: "Date of Birth",
-        value: info.dateOfBirth,
-        key: "dob",
-      },
-      {
-        icon: <Users className="h-4 w-4 text-orange-600" />,
-        label: "Gender",
-        value: info.gender,
-        key: "gender",
-      },
-      {
-        icon: <User className="h-4 w-4 text-indigo-600" />,
-        label: "Father's Name",
-        value: info.fatherName,
-        key: "father",
-      },
-      {
-        icon: <MapPin className="h-4 w-4 text-red-600" />,
-        label: "Address",
-        value: info.address,
-        key: "address",
-      },
-      {
-        icon: <MapPin className="h-4 w-4 text-red-500" />,
-        label: "Pincode",
-        value: info.pincode,
-        key: "pincode",
-      },
-    ];
-
-    const visibleFields = fields.filter((field) => field.value);
-
-    if (visibleFields.length === 0) {
-      return (
-        <div className="text-center py-8 text-gray-500">
-          <p>No information extracted from this side</p>
-        </div>
-      );
-    }
-
-    return (
-      <div className="space-y-3">
-        {visibleFields.map((field) => (
-          <InfoField
-            key={field.key}
-            icon={field.icon}
-            label={field.label}
-            value={field.value}
-            fieldKey={`${activeTab}-${field.key}`}
-          />
-        ))}
-      </div>
-    );
   };
 
   const getActiveData = () => {
@@ -168,24 +57,6 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result }) => {
     <div className="bg-white rounded-xl shadow-lg overflow-hidden">
       <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 text-white">
         <h2 className="text-xl font-semibold mb-4">Extraction Results</h2>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white/10 rounded-lg p-3">
-            <div className="flex items-center space-x-2">
-              <BarChart3 className="h-5 w-5" />
-              <span className="text-sm font-medium">Confidence</span>
-            </div>
-            <p className="text-2xl font-bold mt-1">
-              {Math.round(result.confidence)}%
-            </p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-3">
-            <div className="flex items-center space-x-2">
-              <Clock className="h-5 w-5" />
-              <span className="text-sm font-medium">Processing Time</span>
-            </div>
-            <p className="text-2xl font-bold mt-1">{result.processingTime}ms</p>
-          </div>
-        </div>
       </div>
 
       <div className="border-b border-gray-200">
@@ -217,7 +88,14 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result }) => {
         </nav>
       </div>
 
-      <div className="p-6">{renderAadhaarInfo(getActiveData())}</div>
+      <div className="p-6">
+        <AadhaarInfo
+          info={getActiveData()}
+          activeTab={activeTab}
+          copiedField={copiedField}
+          onCopy={copyToClipboard}
+        />
+      </div>
 
       <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
         <p className="text-xs text-gray-500 text-center">
